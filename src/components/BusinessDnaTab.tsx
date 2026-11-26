@@ -1,14 +1,21 @@
-import React, { useState } from "react";
-import { ChevronRight, Globe, Pipette, Upload, Wand2 } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Check, ChevronRight, Download, Globe, Pipette, Sparkles, Upload, Wand2 } from "lucide-react";
 import {
   FONT_PAIRINGS,
   GIRO_GROUPS,
   PALETTES,
   extractBusinessDnaFromUrl,
   getActivePaletteColors,
+  visualFor,
 } from "../data/presets";
 import { Profile, ToneOfVoice } from "../types";
 import { extractPaletteFromImage } from "../utils/colorExtractor";
+import {
+  LogoBgMode,
+  LogoStyle,
+  renderEnhancedLogo,
+  renderGeneratedLogo,
+} from "../utils/logoStudio";
 import { fileToDataUrl } from "../utils/storage";
 import { Checklist, PromptCard } from "./SharedUI";
 
@@ -36,6 +43,17 @@ export function BusinessDnaTab({
   onToast: (msg: string) => void;
 }) {
   const [scanning, setScanning] = useState(false);
+  const [logoMode, setLogoMode] = useState<"generate" | "enhance">(
+    profile.logoDataUrl ? "enhance" : "generate"
+  );
+  const [logoStyle, setLogoStyle] = useState<LogoStyle>("tech");
+  const [logoBgMode, setLogoBgMode] = useState<LogoBgMode>("brand-dark");
+  const [frameShape, setFrameShape] = useState<"circle" | "rounded" | "none">("rounded");
+  const [addGlow, setAddGlow] = useState(true);
+  const [boostContrast, setBoostContrast] = useState(true);
+  const [includeText, setIncludeText] = useState(false);
+  const [darkBackdrop, setDarkBackdrop] = useState(true);
+  const logoCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activeColors = getActivePaletteColors(profile);
   const activeHexString = activeColors.join(", ");
@@ -131,6 +149,65 @@ Entrega:
 4) Paleta con códigos HEX y cómo usar cada color.`;
 
   const monogram = (negocio.trim()[0] || "P").toUpperCase();
+  const vis = visualFor(giroLabel);
+
+  useEffect(() => {
+    const canvas = logoCanvasRef.current;
+    if (!canvas) return;
+    if (logoMode === "enhance" && profile.logoDataUrl) {
+      renderEnhancedLogo(canvas, {
+        logoSrc: profile.logoDataUrl,
+        name: negocio,
+        slogan: profile.slogan,
+        colors: activeColors,
+        frameShape,
+        addGlow,
+        boostContrast,
+        includeText,
+        darkBackdrop,
+      });
+    } else {
+      renderGeneratedLogo(canvas, {
+        name: negocio,
+        slogan: profile.slogan,
+        emoji: vis.emoji,
+        colors: activeColors,
+        style: logoStyle,
+        bgMode: logoBgMode,
+      });
+    }
+  }, [
+    logoMode,
+    profile.logoDataUrl,
+    negocio,
+    profile.slogan,
+    activeColors,
+    vis.emoji,
+    logoStyle,
+    logoBgMode,
+    frameShape,
+    addGlow,
+    boostContrast,
+    includeText,
+    darkBackdrop,
+  ]);
+
+  const applyStudioLogo = () => {
+    if (!logoCanvasRef.current) return;
+    const dataUrl = logoCanvasRef.current.toDataURL("image/png");
+    setProfile({ ...profile, logoDataUrl: dataUrl });
+    onToast("Logo aplicado a tu Business DNA ✓");
+  };
+
+  const downloadStudioLogo = () => {
+    if (!logoCanvasRef.current) return;
+    const url = logoCanvasRef.current.toDataURL("image/png");
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `logo-${negocio.toLowerCase().replace(/\s+/g, "-")}.png`;
+    a.click();
+    onToast("Logo descargado en PNG ✓");
+  };
 
   return (
     <div className="space-y-5 mt-4">
@@ -455,6 +532,176 @@ Entrega:
         >
           Siguiente: Photoshoot de producto <ChevronRight size={18} />
         </button>
+      </section>
+
+      {/* Logo Studio: Generate or Enhance */}
+      <section className="rounded-[24px] bg-[var(--surface)] border border-[var(--line)] p-4 sm:p-5 space-y-4 card-shadow">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-[20px] flex items-center gap-2">
+              <Sparkles size={18} className="text-[var(--terracotta)]" />
+              Estudio de Logo
+            </h2>
+            <p className="text-[13px] text-[var(--muted)]">
+              Genera un logo nuevo con tu paleta o mejora el logo que ya subiste.
+            </p>
+          </div>
+          <div className="flex gap-1.5 bg-[var(--cream)] p-1 rounded-xl border border-[var(--line)]">
+            <button
+              type="button"
+              onClick={() => setLogoMode("generate")}
+              className={`px-3 py-1.5 rounded-lg text-[13px] font-bold ${
+                logoMode === "generate"
+                  ? "bg-[var(--ink)] text-[var(--paper)]"
+                  : "text-[var(--muted)]"
+              }`}
+            >
+              Generar nuevo
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (!profile.logoDataUrl) {
+                  onToast("Sube un logo arriba primero para mejorarlo.");
+                  return;
+                }
+                setLogoMode("enhance");
+              }}
+              className={`px-3 py-1.5 rounded-lg text-[13px] font-bold ${
+                logoMode === "enhance"
+                  ? "bg-[var(--ink)] text-[var(--paper)]"
+                  : "text-[var(--muted)]"
+              }`}
+            >
+              Mejorar mi logo
+            </button>
+          </div>
+        </div>
+
+        {logoMode === "generate" ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <p className="font-bold text-[13px] mb-1.5">Estilo del logo</p>
+              <div className="grid grid-cols-2 gap-1.5">
+                {(
+                  [
+                    { id: "tech", label: "Emblema Tech" },
+                    { id: "monogram", label: "Monograma" },
+                    { id: "badge", label: "Sello Circular" },
+                    { id: "minimal", label: "Minimalista" },
+                  ] as const
+                ).map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setLogoStyle(s.id)}
+                    className={`py-2 px-2.5 rounded-xl border text-[12px] font-bold ${
+                      logoStyle === s.id
+                        ? "bg-[var(--terracotta)] text-white border-[var(--terracotta)]"
+                        : "bg-[var(--cream)] border-[var(--line)]"
+                    }`}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="font-bold text-[13px] mb-1.5">Fondo</p>
+              <div className="grid grid-cols-3 gap-1.5">
+                {(
+                  [
+                    { id: "brand-dark", label: "Oscuro" },
+                    { id: "brand-light", label: "Claro" },
+                    { id: "gradient", label: "Degradado" },
+                  ] as const
+                ).map((b) => (
+                  <button
+                    key={b.id}
+                    type="button"
+                    onClick={() => setLogoBgMode(b.id)}
+                    className={`py-2 px-2 rounded-xl border text-[12px] font-bold ${
+                      logoBgMode === b.id
+                        ? "bg-[var(--ink)] text-[var(--paper)] border-[var(--ink)]"
+                        : "bg-[var(--cream)] border-[var(--line)]"
+                    }`}
+                  >
+                    {b.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <div className="grid grid-cols-3 gap-2">
+              {(
+                [
+                  { id: "rounded", label: "Marco suave" },
+                  { id: "circle", label: "Circular" },
+                  { id: "none", label: "Sin marco" },
+                ] as const
+              ).map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setFrameShape(f.id)}
+                  className={`py-2 px-2 rounded-xl border text-[12px] font-bold ${
+                    frameShape === f.id
+                      ? "bg-[var(--ink)] text-[var(--paper)] border-[var(--ink)]"
+                      : "bg-[var(--cream)] border-[var(--line)]"
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {[
+                { label: "Brillo estudio", val: addGlow, set: setAddGlow },
+                { label: "Más nitidez", val: boostContrast, set: setBoostContrast },
+                { label: "Agregar texto", val: includeText, set: setIncludeText },
+                { label: "Fondo oscuro", val: darkBackdrop, set: setDarkBackdrop },
+              ].map((opt) => (
+                <label
+                  key={opt.label}
+                  className="flex items-center gap-2 rounded-xl bg-[var(--cream)] px-3 py-2 text-[12px] font-bold cursor-pointer"
+                >
+                  <input
+                    type="checkbox"
+                    checked={opt.val}
+                    onChange={(e) => opt.set(e.target.checked)}
+                    className="!w-4 !h-4 !p-0 accent-[#C65D3B]"
+                  />
+                  {opt.label}
+                </label>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="bg-[var(--cream)] rounded-2xl p-4 flex flex-col items-center">
+          <canvas
+            ref={logoCanvasRef}
+            className="w-56 h-56 sm:w-64 sm:h-64 rounded-2xl shadow-lg border border-[var(--line)]"
+          />
+          <div className="mt-4 w-full grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={applyStudioLogo}
+              className="py-3 rounded-xl bg-[var(--ink)] text-[var(--paper)] font-bold flex items-center justify-center gap-2"
+            >
+              <Check size={16} /> Usar este logo en mi estudio
+            </button>
+            <button
+              type="button"
+              onClick={downloadStudioLogo}
+              className="py-3 rounded-xl bg-[var(--green)] text-white font-bold flex items-center justify-center gap-2"
+            >
+              <Download size={16} /> Descargar Logo PNG
+            </button>
+          </div>
+        </div>
       </section>
 
       <PromptCard
