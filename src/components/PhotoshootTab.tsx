@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Download, Sparkles, Upload } from "lucide-react";
-import { PALETTES, visualFor } from "../data/presets";
+import { getActivePaletteColors, visualFor } from "../data/presets";
 import { BackdropStyle, PhotoshootTemplate, Product, Profile } from "../types";
 import { PaletteColors, renderPhotoshootCanvas } from "../utils/canvasRenderer";
 import { fileToDataUrl } from "../utils/storage";
@@ -43,7 +43,7 @@ export function PhotoshootTab({
   const [customImage, setCustomImage] = useState<string>("");
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  const paleta = (PALETTES[profile.paleta] || PALETTES[0]).colors as PaletteColors;
+  const paleta = getActivePaletteColors(profile) as PaletteColors;
   const giroLabel =
     profile.giro === "Otro giro — describir en 1 frase" && profile.giroLibre
       ? profile.giroLibre

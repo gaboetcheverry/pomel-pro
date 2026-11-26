@@ -7,7 +7,21 @@ export const PALETTES = [
   { name: "Café & Miel", colors: ["#6B3F2A", "#FFF3D9", "#2F5D4A", "#E8A94A"], hex: "#6B3F2A, #FFF3D9, #2F5D4A, #E8A94A" },
   { name: "Azul Mar & Arena", colors: ["#1F4A5A", "#FFF8EE", "#E67E5A", "#EAC27A"], hex: "#1F4A5A, #FFF8EE, #E67E5A, #EAC27A" },
   { name: "Lila & Crema", colors: ["#7A5A8A", "#FBF3FF", "#2F5D4A", "#E9B44C"], hex: "#7A5A8A, #FBF3FF, #2F5D4A, #E9B44C" },
+  { name: "Carbón & Oro", colors: ["#1C1917", "#FAF7F2", "#78716C", "#D4AF37"], hex: "#1C1917, #FAF7F2, #78716C, #D4AF37" },
+  { name: "Coral & Turquesa", colors: ["#FF6B6B", "#F7FFF7", "#1A535C", "#4ECDC4"], hex: "#FF6B6B, #F7FFF7, #1A535C, #4ECDC4" },
+  { name: "Borgoña & Marfil", colors: ["#7A1C33", "#FDF8F5", "#3D2B3D", "#C89B3C"], hex: "#7A1C33, #FDF8F5, #3D2B3D, #C89B3C" },
+  { name: "Menta & Chocolate", colors: ["#2D936C", "#F4FBF7", "#4A2C2A", "#E8B86D"], hex: "#2D936C, #F4FBF7, #4A2C2A, #E8B86D" },
+  { name: "Mostaza & Índigo", colors: ["#D99B26", "#FFFDF7", "#2B3A67", "#E06D53"], hex: "#D99B26, #FFFDF7, #2B3A67, #E06D53" },
+  { name: "Grafito & Minimal", colors: ["#334155", "#F8FAFC", "#0F172A", "#38BDF8"], hex: "#334155, #F8FAFC, #0F172A, #38BDF8" },
 ];
+
+export function getActivePaletteColors(profile: Profile): [string, string, string, string] {
+  if (profile.paleta === -1 && profile.customColors?.length === 4) {
+    return profile.customColors;
+  }
+  const preset = PALETTES[profile.paleta] || PALETTES[0];
+  return preset.colors as [string, string, string, string];
+}
 
 export const FONT_PAIRINGS = [
   "Fraunces para títulos + DM Sans para textos",

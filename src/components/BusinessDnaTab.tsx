@@ -1,12 +1,14 @@
 import React, { useState } from "react";
-import { ChevronRight, Globe, Sparkles, Upload, Wand2 } from "lucide-react";
+import { ChevronRight, Globe, Pipette, Upload, Wand2 } from "lucide-react";
 import {
   FONT_PAIRINGS,
   GIRO_GROUPS,
   PALETTES,
   extractBusinessDnaFromUrl,
+  getActivePaletteColors,
 } from "../data/presets";
 import { Profile, ToneOfVoice } from "../types";
+import { extractPaletteFromImage } from "../utils/colorExtractor";
 import { fileToDataUrl } from "../utils/storage";
 import { Checklist, PromptCard } from "./SharedUI";
 
@@ -35,7 +37,8 @@ export function BusinessDnaTab({
 }) {
   const [scanning, setScanning] = useState(false);
 
-  const paleta = PALETTES[profile.paleta] || PALETTES[0];
+  const activeColors = getActivePaletteColors(profile);
+  const activeHexString = activeColors.join(", ");
   const giroLabel =
     profile.giro === "Otro giro — describir en 1 frase" && profile.giroLibre
       ? profile.giroLibre
@@ -65,11 +68,53 @@ export function BusinessDnaTab({
     if (!file) return;
     try {
       const dataUrl = await fileToDataUrl(file);
-      setProfile({ ...profile, logoDataUrl: dataUrl });
-      onToast("Logo cargado en tu ADN de Marca");
+      try {
+        const extractedColors = await extractPaletteFromImage(dataUrl);
+        setProfile({
+          ...profile,
+          logoDataUrl: dataUrl,
+          paleta: -1,
+          customColors: extractedColors,
+          coloresHex: extractedColors.join(", "),
+        });
+        onToast("Logo cargado y paleta extraída automáticamente ✓");
+      } catch {
+        setProfile({ ...profile, logoDataUrl: dataUrl });
+        onToast("Logo cargado en tu ADN de Marca");
+      }
     } catch {
       onToast("No se pudo cargar la imagen.");
     }
+  };
+
+  const handleExtractFromLogo = async () => {
+    if (!profile.logoDataUrl) {
+      onToast("Primero sube un logo para extraer sus colores.");
+      return;
+    }
+    try {
+      const extractedColors = await extractPaletteFromImage(profile.logoDataUrl);
+      setProfile({
+        ...profile,
+        paleta: -1,
+        customColors: extractedColors,
+        coloresHex: extractedColors.join(", "),
+      });
+      onToast("Colores extraídos de tu logo ✓");
+    } catch {
+      onToast("No se pudieron extraer los colores del logo.");
+    }
+  };
+
+  const updateCustomColor = (idx: number, hexValue: string) => {
+    const base = [...activeColors] as [string, string, string, string];
+    base[idx] = hexValue.toUpperCase();
+    setProfile({
+      ...profile,
+      paleta: -1,
+      customColors: base,
+      coloresHex: base.join(", "),
+    });
   };
 
   const brandingPrompt = `Actúa como directora de marca premium para pequeños negocios. Crea el branding completo para "${negocio}", un negocio de ${giroLabel}.
@@ -77,7 +122,7 @@ export function BusinessDnaTab({
 Producto estrella: ${estrella}.
 Tono de voz: ${profile.tono}.
 Palabras clave: ${keywords}.
-Paleta: ${paleta.hex}. Estilo cálido, premium, cercano, en español.
+Paleta: ${activeHexString}. Estilo cálido, premium, cercano, en español.
 
 Entrega:
 1) Un logo: descripción visual lista para generar imagen (sin texto difícil de leer), con símbolo, colores y fondo crema.
@@ -234,7 +279,7 @@ Entrega:
 
         <fieldset>
           <legend className="font-bold text-[14px] mb-2">
-            Colores de tu marca — elige una paleta
+            Colores de tu marca — 12 paletas o captura manual
           </legend>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {PALETTES.map((p, i) => (
@@ -262,6 +307,67 @@ Entrega:
                 <p className="text-[13px] font-bold mt-2 leading-tight">{p.name}</p>
               </button>
             ))}
+          </div>
+
+          {/* Manual color capture + Logo extraction */}
+          <div
+            className={`mt-3 rounded-2xl border-2 p-3.5 space-y-3 ${
+              profile.paleta === -1
+                ? "border-[var(--terracotta)] bg-[var(--blush)]"
+                : "border-[var(--line)] bg-[var(--cream)]"
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[13px] font-bold flex items-center gap-1.5">
+                <Pipette size={15} className="text-[var(--terracotta)]" />
+                Paleta personalizada (manual o desde logo)
+                {profile.paleta === -1 && (
+                  <span className="chip bg-[var(--terracotta)] text-white !py-0.5 !px-2 text-[11px]">
+                    Activa
+                  </span>
+                )}
+              </p>
+              {profile.logoDataUrl && (
+                <button
+                  type="button"
+                  onClick={handleExtractFromLogo}
+                  className="px-3 py-1.5 rounded-xl bg-[var(--ink)] text-[var(--paper)] text-[12px] font-bold flex items-center gap-1.5"
+                >
+                  <Wand2 size={13} /> Extraer colores del logo
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {["Primario", "Fondo", "Secundario", "Acento"].map((roleLabel, idx) => (
+                <div key={roleLabel} className="bg-[var(--surface)] rounded-xl p-2 border border-[var(--line)]">
+                  <span className="block text-[11px] font-bold text-[var(--muted)] mb-1">
+                    {roleLabel}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="color"
+                      aria-label={`Color ${roleLabel}`}
+                      value={/^#[0-9A-Fa-f]{6}$/.test(activeColors[idx]) ? activeColors[idx] : "#C65D3B"}
+                      onChange={(e) => updateCustomColor(idx, e.target.value)}
+                      className="!w-8 !h-8 !p-0.5 !rounded-lg shrink-0 cursor-pointer"
+                    />
+                    <input
+                      type="text"
+                      aria-label={`HEX ${roleLabel}`}
+                      value={activeColors[idx]}
+                      maxLength={7}
+                      onChange={(e) => {
+                        const val = e.target.value.startsWith("#")
+                          ? e.target.value
+                          : `#${e.target.value}`;
+                        updateCustomColor(idx, val);
+                      }}
+                      className="!py-1 !px-1.5 !text-[12px] font-mono !rounded-lg"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </fieldset>
 
@@ -306,7 +412,7 @@ Entrega:
             ) : (
               <div
                 className="w-14 h-14 rounded-2xl flex items-center justify-center font-display text-[26px] font-bold text-white shadow"
-                style={{ background: paleta.colors[0] }}
+                style={{ background: activeColors[0] }}
               >
                 {monogram}
               </div>

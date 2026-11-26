@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Clock3, Copy, Download, Music2, Pause, Play, Video } from "lucide-react";
-import { PALETTES, visualFor } from "../data/presets";
+import { getActivePaletteColors, visualFor } from "../data/presets";
 import { MotionPreset, Product, Profile } from "../types";
 import { PaletteColors, loadImage, renderAnimateFrame } from "../utils/canvasRenderer";
 import { PromptCard } from "./SharedUI";
@@ -34,7 +34,7 @@ export function AnimateTab({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
 
-  const paleta = (PALETTES[profile.paleta] || PALETTES[0]).colors as PaletteColors;
+  const paleta = getActivePaletteColors(profile) as PaletteColors;
   const giroLabel =
     profile.giro === "Otro giro — describir en 1 frase" && profile.giroLibre
       ? profile.giroLibre

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Copy, Download, LayoutGrid, RefreshCw } from "lucide-react";
-import { PALETTES, visualFor } from "../data/presets";
+import { getActivePaletteColors, visualFor } from "../data/presets";
 import { CampaignGoal, CampaignPlatform, Product, Profile } from "../types";
 import { PaletteColors, renderCampaignCanvas } from "../utils/canvasRenderer";
 
@@ -39,7 +39,7 @@ export function CampaignsTab({
   const negocio = profile.nombre || "Mi negocio";
   const productName = prod?.nombre || profile.producto || "Producto Estrella";
   const price = prod?.precio || "";
-  const paleta = (PALETTES[profile.paleta] || PALETTES[0]).colors as PaletteColors;
+  const paleta = getActivePaletteColors(profile) as PaletteColors;
   const giroLabel =
     profile.giro === "Otro giro — describir en 1 frase" && profile.giroLibre
       ? profile.giroLibre

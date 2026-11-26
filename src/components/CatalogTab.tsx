@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Download, Eye, Globe, Phone, Plus, Share2, Trash2, Upload } from "lucide-react";
-import { PALETTES } from "../data/presets";
+import { getActivePaletteColors } from "../data/presets";
 import { Product, Profile } from "../types";
 import { fileToDataUrl } from "../utils/storage";
 import { PromptCard } from "./SharedUI";
@@ -26,7 +26,7 @@ export function CatalogTab({
 }) {
   const [previewOpen, setPreviewOpen] = useState(true);
 
-  const paleta = PALETTES[profile.paleta] || PALETTES[0];
+  const paleta = { colors: getActivePaletteColors(profile), hex: getActivePaletteColors(profile).join(", ") };
   const giroLabel =
     profile.giro === "Otro giro — describir en 1 frase" && profile.giroLibre
       ? profile.giroLibre

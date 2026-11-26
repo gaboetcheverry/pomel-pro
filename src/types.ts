@@ -19,6 +19,7 @@ export type Profile = {
   p3: string;
   tono: ToneOfVoice;
   paleta: number;
+  customColors?: [string, string, string, string];
   whatsapp: string;
   slogan: string;
   tipografia: string;
