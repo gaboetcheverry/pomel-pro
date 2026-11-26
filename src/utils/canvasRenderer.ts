@@ -138,7 +138,9 @@ export function loadImage(src?: string): Promise<HTMLImageElement | null> {
   if (!src) return Promise.resolve(null);
   return new Promise((resolve) => {
     const img = new Image();
-    img.crossOrigin = "anonymous";
+    if (!src.startsWith("data:") && !src.startsWith("blob:")) {
+      img.crossOrigin = "anonymous";
+    }
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
     img.src = src;
@@ -166,12 +168,11 @@ export async function renderPhotoshootCanvas(
       ? { w: 800, h: 1000 }
       : { w: 900, h: 900 };
 
+  const img = await loadImage(opts.imageSrc);
   canvas.width = dims.w;
   canvas.height = dims.h;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-
-  const img = await loadImage(opts.imageSrc);
   drawBackdrop(ctx, dims.w, dims.h, opts.backdrop, opts.colors);
   const [primary, , secondary, gold] = opts.colors;
 
@@ -236,13 +237,13 @@ export async function renderCampaignCanvas(
 ) {
   const w = 900;
   const h = 900;
+  const img = await loadImage(opts.imageSrc);
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
   const [primary, cream, secondary, gold] = opts.colors;
-  const img = await loadImage(opts.imageSrc);
   const mode = opts.layoutIndex % 3;
 
   ctx.fillStyle = cream;

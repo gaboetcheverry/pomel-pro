@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Download, Sparkles, Upload } from "lucide-react";
+import { Download, Sparkles, Trash2, Upload } from "lucide-react";
 import { getActivePaletteColors, visualFor } from "../data/presets";
 import { BackdropStyle, PhotoshootTemplate, Product, Profile } from "../types";
 import { PaletteColors, renderPhotoshootCanvas } from "../utils/canvasRenderer";
@@ -24,6 +24,7 @@ export function PhotoshootTab({
   profile,
   setProfile,
   products,
+  setProducts,
   checks,
   onToggleCheck,
   onCopy,
@@ -32,6 +33,7 @@ export function PhotoshootTab({
   profile: Profile;
   setProfile: (p: Profile) => void;
   products: Product[];
+  setProducts: (p: Product[]) => void;
   checks: boolean[];
   onToggleCheck: (i: number) => void;
   onCopy: (text: string) => void;
@@ -40,10 +42,10 @@ export function PhotoshootTab({
   const [template, setTemplate] = useState<PhotoshootTemplate>("studio");
   const [backdrop, setBackdrop] = useState<BackdropStyle>("pastel-studio");
   const [selectedProdIdx, setSelectedProdIdx] = useState(0);
-  const [customImage, setCustomImage] = useState<string>("");
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const paleta = getActivePaletteColors(profile) as PaletteColors;
+  const paletaKey = paleta.join(",");
   const giroLabel =
     profile.giro === "Otro giro — describir en 1 frase" && profile.giroLibre
       ? profile.giroLibre
@@ -53,33 +55,53 @@ export function PhotoshootTab({
   const activeProd = products[selectedProdIdx];
   const productName = activeProd?.nombre || profile.producto || "Producto Estrella";
   const productPrice = activeProd?.precio || "";
-  const activeImg = customImage || activeProd?.imagen || "";
+  const activeImg = activeProd?.imagen || "";
 
   useEffect(() => {
-    if (!canvasRef.current) return;
-    renderPhotoshootCanvas(canvasRef.current, {
-      template,
-      backdrop,
-      colors: paleta,
-      businessName: negocio,
-      productName,
-      price: productPrice,
-      emoji: vis.emoji,
-      imageSrc: activeImg,
-      watermark: profile.aiWatermark,
-    });
-  }, [template, backdrop, paleta, negocio, productName, productPrice, vis.emoji, activeImg, profile.aiWatermark]);
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    let cancelled = false;
+    (async () => {
+      if (cancelled) return;
+      await renderPhotoshootCanvas(canvas, {
+        template,
+        backdrop,
+        colors: paleta,
+        businessName: negocio,
+        productName,
+        price: productPrice,
+        emoji: vis.emoji,
+        imageSrc: activeImg,
+        watermark: profile.aiWatermark,
+      });
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [template, backdrop, paletaKey, negocio, productName, productPrice, vis.emoji, activeImg, profile.aiWatermark]);
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
     try {
       const dataUrl = await fileToDataUrl(file);
-      setCustomImage(dataUrl);
-      onToast("Foto de producto cargada en el estudio");
+      const nextProducts = products.map((p, idx) =>
+        idx === selectedProdIdx ? { ...p, imagen: dataUrl } : p
+      );
+      setProducts(nextProducts);
+      onToast("Foto guardada en el producto y cargada en el estudio ✓");
     } catch {
       onToast("Error al leer la imagen.");
     }
+  };
+
+  const handleClearImage = () => {
+    const nextProducts = products.map((p, idx) =>
+      idx === selectedProdIdx ? { ...p, imagen: "" } : p
+    );
+    setProducts(nextProducts);
+    onToast("Foto quitada del producto");
   };
 
   const handleDownload = () => {
@@ -126,11 +148,21 @@ export function PhotoshootTab({
               ))}
             </select>
           </div>
-          <div className="flex items-end">
+          <div className="flex items-end gap-2">
             <label className="w-full cursor-pointer py-3 px-4 rounded-xl bg-[var(--cream)] border border-[var(--line)] font-bold text-[14px] flex items-center justify-center gap-2">
-              <Upload size={16} /> Subir foto del producto
+              <Upload size={16} /> {activeImg ? "Cambiar foto" : "Subir foto del producto"}
               <input type="file" accept="image/*" onChange={handleUpload} className="hidden" />
             </label>
+            {activeImg && (
+              <button
+                type="button"
+                aria-label="Quitar foto"
+                onClick={handleClearImage}
+                className="shrink-0 p-3 rounded-xl bg-red-50 text-red-600 border border-red-200"
+              >
+                <Trash2 size={16} />
+              </button>
+            )}
           </div>
         </div>
 

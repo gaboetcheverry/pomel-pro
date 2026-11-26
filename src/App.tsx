@@ -372,6 +372,7 @@ export default function App() {
             profile={profile}
             setProfile={setProfile}
             products={products}
+            setProducts={setProducts}
             checks={checks.fotos}
             onToggleCheck={(i) => {
               const n = {
