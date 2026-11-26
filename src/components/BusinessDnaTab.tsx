@@ -279,7 +279,7 @@ Entrega:
 
         <fieldset>
           <legend className="font-bold text-[14px] mb-2">
-            Colores de tu marca — 12 paletas o captura manual
+            Colores de tu marca — 20 paletas o captura manual
           </legend>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {PALETTES.map((p, i) => (

@@ -1,6 +1,8 @@
 import { Checks, Product, Profile } from "../types";
 
 export const PALETTES = [
+  { name: "Deep Core Tech (Logo)", colors: ["#8B3DFF", "#F1F5FF", "#050814", "#00B4FF"], hex: "#8B3DFF, #F1F5FF, #050814, #00B4FF" },
+  { name: "Deep Core Dark", colors: ["#00B4FF", "#0A0F1F", "#8B3DFF", "#2563EB"], hex: "#00B4FF, #0A0F1F, #8B3DFF, #2563EB" },
   { name: "Terracota & Crema", colors: ["#C65D3B", "#FFF8EE", "#2F5D4A", "#D9A441"], hex: "#C65D3B, #FFF8EE, #2F5D4A, #D9A441" },
   { name: "Verde Oliva & Arena", colors: ["#2F5D4A", "#EDE6D6", "#C65D3B", "#F2C94C"], hex: "#2F5D4A, #EDE6D6, #C65D3B, #F2C94C" },
   { name: "Rosa & Dorado", colors: ["#E8A0A0", "#FFF6F0", "#7A3B2E", "#C9A24B"], hex: "#E8A0A0, #FFF6F0, #7A3B2E, #C9A24B" },
@@ -13,6 +15,12 @@ export const PALETTES = [
   { name: "Menta & Chocolate", colors: ["#2D936C", "#F4FBF7", "#4A2C2A", "#E8B86D"], hex: "#2D936C, #F4FBF7, #4A2C2A, #E8B86D" },
   { name: "Mostaza & Índigo", colors: ["#D99B26", "#FFFDF7", "#2B3A67", "#E06D53"], hex: "#D99B26, #FFFDF7, #2B3A67, #E06D53" },
   { name: "Grafito & Minimal", colors: ["#334155", "#F8FAFC", "#0F172A", "#38BDF8"], hex: "#334155, #F8FAFC, #0F172A, #38BDF8" },
+  { name: "Esmeralda & Ónix", colors: ["#10B981", "#ECFDF5", "#064E3B", "#F59E0B"], hex: "#10B981, #ECFDF5, #064E3B, #F59E0B" },
+  { name: "Fucsia Neón & Noche", colors: ["#EC4899", "#FDF2F8", "#1E1B4B", "#8B5CF6"], hex: "#EC4899, #FDF2F8, #1E1B4B, #8B5CF6" },
+  { name: "Sunset & Arena", colors: ["#F97316", "#FFF7ED", "#431407", "#FACC15"], hex: "#F97316, #FFF7ED, #431407, #FACC15" },
+  { name: "Cobalto & Hielo", colors: ["#2563EB", "#EFF6FF", "#0F172A", "#38BDF8"], hex: "#2563EB, #EFF6FF, #0F172A, #38BDF8" },
+  { name: "Matcha & Sésamo", colors: ["#65A30D", "#F7FEE7", "#365314", "#D97706"], hex: "#65A30D, #F7FEE7, #365314, #D97706" },
+  { name: "Plata & Titanio", colors: ["#475569", "#F1F5F9", "#0F172A", "#94A3B8"], hex: "#475569, #F1F5F9, #0F172A, #94A3B8" },
 ];
 
 export function getActivePaletteColors(profile: Profile): [string, string, string, string] {
@@ -85,7 +93,7 @@ export const BELLA_PROFILE: Profile = {
   p2: "cercana",
   p3: "elegante",
   tono: "premium",
-  paleta: 2,
+  paleta: 4,
   whatsapp: "5215500000000",
   slogan: "Tu piel, en su mejor versión.",
   tipografia: FONT_PAIRINGS[0],
