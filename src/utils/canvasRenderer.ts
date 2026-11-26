@@ -344,6 +344,8 @@ export function renderAnimateFrame(
     colors: PaletteColors;
     businessName: string;
     productName: string;
+    hookText?: string;
+    proofText?: string;
     closingText: string;
     emoji: string;
     watermark: boolean;
@@ -390,9 +392,9 @@ export function renderAnimateFrame(
   // Story caption phases (0-33%, 33-66%, 66-100%)
   const caption =
     t < 0.33
-      ? "¿Ya viste esto?"
+      ? opts.hookText || "¿Ya viste esto?"
       : t < 0.66
-      ? `Hecho con cariño en ${opts.businessName}`
+      ? opts.proofText || `Hecho con cariño en ${opts.businessName}`
       : opts.closingText;
 
   ctx.fillStyle = secondary;

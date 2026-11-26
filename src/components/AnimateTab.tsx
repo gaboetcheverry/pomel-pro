@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Clock3, Copy, Download, Music2, Pause, Play, Video } from "lucide-react";
+import { Clock3, Copy, Music2, Pause, Play, RotateCcw, Video } from "lucide-react";
 import { getActivePaletteColors, visualFor } from "../data/presets";
 import { MotionPreset, Product, Profile } from "../types";
 import { PaletteColors, loadImage, renderAnimateFrame } from "../utils/canvasRenderer";
@@ -44,6 +44,30 @@ export function AnimateTab({
   const prod = products[prodIdx];
   const estrella = prod?.nombre || profile.producto || "tu producto estrella";
 
+  const defaultB1 = `0–5s · Gancho: muestra ${estrella} en primer plano. Texto en pantalla: “¿Ya viste esto?” Sonido: música alegre que sube.`;
+  const defaultB2 = `5–10s · Prueba: gira el producto, muestra ${vis.detalle.toLowerCase()}. Texto: “Hecho con cariño en ${negocio}”.`;
+  const defaultB3 = `10–15s · Cierre: sonríe a cámara, muestra el producto terminado. Texto final: “${profile.videoFinal}”`;
+
+  const [b1, setB1] = useState(defaultB1);
+  const [b2, setB2] = useState(defaultB2);
+  const [b3, setB3] = useState(defaultB3);
+  const [scriptDirty, setScriptDirty] = useState(false);
+
+  useEffect(() => {
+    if (!scriptDirty) {
+      setB1(defaultB1);
+      setB2(defaultB2);
+      setB3(defaultB3);
+    }
+  }, [defaultB1, defaultB2, defaultB3, scriptDirty]);
+
+  const resetScript = () => {
+    setScriptDirty(false);
+    setB1(defaultB1);
+    setB2(defaultB2);
+    setB3(defaultB3);
+  };
+
   useEffect(() => {
     let active = true;
     loadImage(prod?.imagen).then((loaded) => {
@@ -76,6 +100,8 @@ export function AnimateTab({
         colors: paleta,
         businessName: negocio,
         productName: estrella,
+        hookText: b1.split("·")[1]?.trim() || b1,
+        proofText: b2.split("·")[1]?.trim() || b2,
         closingText: profile.videoFinal || "Pídelo hoy por WhatsApp.",
         emoji: vis.emoji,
         watermark: profile.aiWatermark,
@@ -87,7 +113,7 @@ export function AnimateTab({
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [formato, preset, playing, paleta, negocio, estrella, profile.videoFinal, profile.aiWatermark, vis.emoji]);
+  }, [formato, preset, playing, paleta, negocio, estrella, b1, b2, profile.videoFinal, profile.aiWatermark, vis.emoji]);
 
   const handleExportVideo = () => {
     const canvas = canvasRef.current;
@@ -123,12 +149,6 @@ export function AnimateTab({
     setTimeout(() => {
       if (recorder.state === "recording") recorder.stop();
     }, 4000);
-  };
-
-  const videoScript = {
-    b1: `0–5s · Gancho: muestra ${estrella} en primer plano. Texto en pantalla: “¿Ya viste esto?” Sonido: música alegre que sube.`,
-    b2: `5–10s · Prueba: gira el producto, muestra ${vis.detalle.toLowerCase()}. Texto: “Hecho con cariño en ${negocio}”.`,
-    b3: `10–15s · Cierre: sonríe a cámara, muestra el producto terminado. Texto final: “${profile.videoFinal}”`,
   };
 
   const videoPrompts = [
@@ -245,19 +265,46 @@ export function AnimateTab({
         </div>
       </section>
 
-      {/* 15s Script */}
-      <section className="rounded-[24px] bg-[var(--ink)] text-[var(--paper)] p-5">
-        <p className="text-[12px] tracking-widest font-bold text-[var(--gold)]">
-          GUION CARRUSEL · FORMATO {formato}
-        </p>
-        <div className="mt-3 space-y-3">
-          {[videoScript.b1, videoScript.b2, videoScript.b3].map((b, i) => (
-            <p key={i} className="bg-white/10 rounded-2xl p-3 leading-snug [overflow-wrap:anywhere]">
-              {b}
-            </p>
+      {/* 15s Editable Carousel Script */}
+      <section className="rounded-[24px] bg-[var(--ink)] text-[var(--paper)] p-5 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[12px] tracking-widest font-bold text-[var(--gold)]">
+            GUION CARRUSEL EDITABLE · FORMATO {formato}
+          </p>
+          {scriptDirty && (
+            <button
+              type="button"
+              onClick={resetScript}
+              className="text-[12px] font-bold text-[var(--gold)] flex items-center gap-1"
+            >
+              <RotateCcw size={13} /> Restaurar
+            </button>
+          )}
+        </div>
+        <div className="space-y-2.5">
+          {[
+            { label: "Escena 1 (0–5s)", val: b1, set: setB1 },
+            { label: "Escena 2 (5–10s)", val: b2, set: setB2 },
+            { label: "Escena 3 (10–15s)", val: b3, set: setB3 },
+          ].map((item) => (
+            <div key={item.label}>
+              <span className="block text-[11px] font-bold text-white/70 mb-1">
+                {item.label}
+              </span>
+              <textarea
+                aria-label={item.label}
+                rows={2}
+                value={item.val}
+                onChange={(e) => {
+                  item.set(e.target.value);
+                  setScriptDirty(true);
+                }}
+                className="!bg-white/10 !text-white !border-white/15 !rounded-2xl !p-3 text-[14px] leading-snug"
+              />
+            </div>
           ))}
         </div>
-        <div className="mt-3 flex gap-2 flex-wrap">
+        <div className="flex gap-2 flex-wrap">
           <span className="chip bg-white/15 flex items-center gap-1">
             <Music2 size={14} /> Música: pop alegre, ritmo medio
           </span>
@@ -267,10 +314,8 @@ export function AnimateTab({
         </div>
         <button
           type="button"
-          onClick={() =>
-            onCopy(`${videoScript.b1}\n${videoScript.b2}\n${videoScript.b3}`)
-          }
-          className="mt-4 w-full py-3 rounded-xl bg-white/15 hover:bg-white/25 font-bold flex items-center justify-center gap-2"
+          onClick={() => onCopy(`${b1}\n${b2}\n${b3}`)}
+          className="w-full py-3 rounded-xl bg-white/15 hover:bg-white/25 font-bold flex items-center justify-center gap-2"
         >
           <Copy size={16} /> Copiar guion 15s
         </button>

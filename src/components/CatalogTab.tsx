@@ -78,6 +78,10 @@ export function CatalogTab({
   };
 
   const addProduct = () => {
+    if (products.length >= 10) {
+      onToast("Puedes incluir hasta 10 productos en tu catálogo.");
+      return;
+    }
     setProducts([
       ...products,
       { id: `prod-${Date.now()}`, nombre: "", precio: "", descripcion: "", imagen: "" },
@@ -158,13 +162,14 @@ export function CatalogTab({
 
       <section className="rounded-[24px] bg-[var(--surface)] border border-[var(--line)] p-4 space-y-4 card-shadow">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-[21px]">Productos ({products.length})</h2>
+          <h2 className="font-display text-[21px]">Productos ({products.length} / 10)</h2>
           <button
             type="button"
+            disabled={products.length >= 10}
             onClick={addProduct}
-            className="px-3.5 py-2 rounded-xl bg-[var(--ink)] text-[var(--paper)] text-[13px] font-bold flex items-center gap-1"
+            className="px-3.5 py-2 rounded-xl bg-[var(--ink)] text-[var(--paper)] text-[13px] font-bold flex items-center gap-1 disabled:opacity-40"
           >
-            <Plus size={15} /> Agregar
+            <Plus size={15} /> {products.length >= 10 ? "Máximo 10" : "Agregar"}
           </button>
         </div>
 
