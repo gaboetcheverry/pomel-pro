@@ -21,6 +21,7 @@ import {
   BELLA_PROFILE,
   EMPTY_CHECKS,
   EMPTY_PROFILE,
+  extractPrimaryFontName,
   makeEmptyProducts,
 } from "./data/presets";
 import { Checks, Product, Profile, StudioRecord } from "./types";
@@ -52,6 +53,22 @@ export default function App() {
     }
     setLoading(false);
   }, []);
+
+  useEffect(() => {
+    const fontName = extractPrimaryFontName(profile.tipografia);
+    if (!fontName || fontName === "Fraunces" || fontName === "DM Sans") return;
+    const id = "pomelli-dynamic-font";
+    let link = document.getElementById(id) as HTMLLinkElement | null;
+    if (!link) {
+      link = document.createElement("link");
+      link.id = id;
+      link.rel = "stylesheet";
+      document.head.appendChild(link);
+    }
+    link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(
+      fontName
+    )}:wght@400;700;900&display=swap`;
+  }, [profile.tipografia]);
 
   const showToast = (t: string) => {
     setToast(t);

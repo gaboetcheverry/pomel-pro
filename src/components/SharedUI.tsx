@@ -1,17 +1,52 @@
-import React from "react";
-import { Copy, ExternalLink } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Copy, ExternalLink, RotateCcw } from "lucide-react";
+
+export type PromptAlternative = {
+  label: string;
+  text: string;
+};
 
 export function PromptCard({
   title,
   text,
   badge,
+  alternatives,
+  tip,
   onCopy,
 }: {
   title: string;
   text: string;
   badge?: string;
+  alternatives?: PromptAlternative[];
+  tip?: string;
   onCopy: (text: string) => void;
 }) {
+  const [selectedAlt, setSelectedAlt] = useState(0);
+  const [draft, setDraft] = useState(text);
+  const [isDirty, setIsDirty] = useState(false);
+
+  const activeSource =
+    alternatives && alternatives[selectedAlt] ? alternatives[selectedAlt].text : text;
+
+  useEffect(() => {
+    if (!isDirty) {
+      setDraft(activeSource);
+    }
+  }, [activeSource, isDirty]);
+
+  const handleSelectAlt = (idx: number) => {
+    setSelectedAlt(idx);
+    setIsDirty(false);
+    if (alternatives && alternatives[idx]) {
+      setDraft(alternatives[idx].text);
+    }
+  };
+
+  const handleReset = () => {
+    setIsDirty(false);
+    setDraft(activeSource);
+  };
+
   return (
     <article className="rounded-[22px] border border-[var(--line)] bg-[var(--surface)] p-4 card-shadow">
       <div className="flex items-start justify-between gap-2">
@@ -27,13 +62,52 @@ export function PromptCard({
           Meta AI / Gemini
         </span>
       </div>
-      <p className="prompt-box mt-3 text-[15px] text-[var(--muted)] bg-[var(--cream)] rounded-2xl p-3">
-        {text}
-      </p>
+
+      {alternatives && alternatives.length > 0 && (
+        <div className="mt-3 flex gap-1.5 flex-wrap">
+          {alternatives.map((alt, i) => (
+            <button
+              key={alt.label}
+              type="button"
+              onClick={() => handleSelectAlt(i)}
+              className={`px-3 py-1.5 rounded-full text-[12px] font-bold border ${
+                selectedAlt === i
+                  ? "bg-[var(--ink)] text-[var(--paper)] border-[var(--ink)]"
+                  : "bg-[var(--cream)] border-[var(--line)] text-[var(--muted)]"
+              }`}
+            >
+              {alt.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="mt-3 relative">
+        <textarea
+          aria-label={`Editar prompt ${title}`}
+          rows={4}
+          value={draft}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            setIsDirty(true);
+          }}
+          className="text-[14px] leading-relaxed bg-[var(--cream)] rounded-2xl p-3 border border-[var(--line)]"
+        />
+        {isDirty && (
+          <button
+            type="button"
+            onClick={handleReset}
+            className="mt-1.5 inline-flex items-center gap-1 text-[12px] font-bold text-[var(--terracotta)]"
+          >
+            <RotateCcw size={13} /> Restaurar prompt original
+          </button>
+        )}
+      </div>
+
       <div className="mt-3 grid grid-cols-2 gap-2">
         <button
           type="button"
-          onClick={() => onCopy(text)}
+          onClick={() => onCopy(draft)}
           className="py-3.5 rounded-xl bg-[var(--ink)] text-[var(--paper)] font-bold flex items-center justify-center gap-2"
         >
           <Copy size={17} /> Copiar
@@ -42,12 +116,15 @@ export function PromptCard({
           href="https://meta.ai"
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => onCopy(text)}
+          onClick={() => onCopy(draft)}
           className="py-3.5 rounded-xl bg-[var(--terracotta)] text-white font-bold flex items-center justify-center gap-2 text-center"
         >
           Generar en Meta AI <ExternalLink size={16} />
         </a>
       </div>
+      {tip && (
+        <p className="text-center text-[12px] text-[var(--muted)] mt-2">{tip}</p>
+      )}
     </article>
   );
 }

@@ -23,6 +23,15 @@ export const PALETTES = [
   { name: "Plata & Titanio", colors: ["#475569", "#F1F5F9", "#0F172A", "#94A3B8"], hex: "#475569, #F1F5F9, #0F172A, #94A3B8" },
 ];
 
+export function extractPrimaryFontName(tipografia: string): string {
+  if (!tipografia) return "Fraunces";
+  const cleaned = tipografia
+    .split(/\+|,|para títulos/i)[0]
+    .replace(/\(.*?\)/g, "")
+    .trim();
+  return cleaned || "Fraunces";
+}
+
 export function getActivePaletteColors(profile: Profile): [string, string, string, string] {
   if (profile.paleta === -1 && profile.customColors?.length === 4) {
     return profile.customColors;
@@ -33,9 +42,19 @@ export function getActivePaletteColors(profile: Profile): [string, string, strin
 
 export const FONT_PAIRINGS = [
   "Fraunces para títulos + DM Sans para textos",
-  "Playfair Display para títulos + Inter para textos",
-  "Cormorant Garamond para títulos + Plus Jakarta Sans",
+  "Orbitron para títulos + Inter para textos (Tech / Futurista)",
+  "Syne para títulos + DM Sans para textos (Moderno / Creativo)",
   "Space Grotesk para títulos + DM Sans para textos",
+  "Playfair Display para títulos + Inter para textos (Elegante)",
+  "Cormorant Garamond para títulos + Plus Jakarta Sans (Lujo)",
+  "Montserrat para títulos + Open Sans para textos (Corporativo)",
+  "Poppins para títulos + Lato para textos (Amigable / Startup)",
+  "Cinzel para títulos + Raleway para textos (Clásico / Premium)",
+  "Bebas Neue para títulos + Roboto para textos (Impacto / Urbano)",
+  "Oswald para títulos + Source Sans 3 para textos (Editorial)",
+  "Merriweather para títulos + Nunito para textos (Artesanal)",
+  "Exo 2 para títulos + Rajdhani para textos (Cibernético / IA)",
+  "JetBrains Mono para títulos + Inter para textos (Código / Dev)",
 ];
 
 export const GIRO_GROUPS: { cat: string; items: string[] }[] = [

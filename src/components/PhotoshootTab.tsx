@@ -115,7 +115,15 @@ export function PhotoshootTab({
   };
 
   const keywords = [profile.p1, profile.p2, profile.p3].filter(Boolean).join(", ") || "cercano, de calidad";
-  const promptText = `Foto profesional (${template}) para "${negocio}", producto "${productName}". ${vis.escena}. ${vis.detalle}. ${vis.fondo}. Colores ${paleta.join(", ")}. Palabras clave: ${keywords}. Ultra realista, sin texto.`;
+  const promptWithRef = `Edita la imagen adjunta manteniendo EXACTAMENTE igual el producto original (misma forma, logo, etiquetas, texto y colores; NO lo reemplaces ni inventes otro objeto). Solo cambia el fondo y la iluminación a: ${vis.fondo}, ${vis.escena}. Estilo ${template}, iluminación de estudio profesional, paleta de marca ${paleta.join(", ")}. Sin texto agregado.`;
+  const promptFromScratch = `Foto profesional (${template}) para "${negocio}", producto "${productName}". ${vis.escena}. ${vis.detalle}. ${vis.fondo}. Colores ${paleta.join(", ")}. Palabras clave: ${keywords}. Ultra realista, sin texto.`;
+  const promptAdSpace = `Usa el producto de la imagen adjunta sin alterarlo y colócalo sobre un fondo limpio (${vis.fondo}) con espacio libre en la parte superior para texto publicitario. Iluminación suave de estudio, tonos ${paleta.join(", ")}, acabado comercial.`;
+
+  const promptAlternatives = [
+    { label: "Con mi foto (Respetar producto)", text: promptWithRef },
+    { label: "Desde cero (Sin foto)", text: promptFromScratch },
+    { label: "Con espacio para anuncio", text: promptAdSpace },
+  ];
 
   return (
     <div className="space-y-5 mt-4">
@@ -236,9 +244,11 @@ export function PhotoshootTab({
       </section>
 
       <PromptCard
-        title={`Prompt IA avanzado — ${template.toUpperCase()}`}
-        text={promptText}
-        badge="Para Meta AI / Gemini"
+        title={`Prompt IA editable — ${template.toUpperCase()}`}
+        text={promptWithRef}
+        alternatives={promptAlternatives}
+        tip="Tip: En Meta AI / Gemini, adjunta primero tu foto con el botón '+' y luego pega este prompt para que respete tu producto."
+        badge="Editable · Meta AI / Gemini"
         onCopy={onCopy}
       />
 

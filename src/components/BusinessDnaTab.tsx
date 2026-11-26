@@ -5,6 +5,7 @@ import {
   GIRO_GROUPS,
   PALETTES,
   extractBusinessDnaFromUrl,
+  extractPrimaryFontName,
   getActivePaletteColors,
   visualFor,
 } from "../data/presets";
@@ -450,18 +451,40 @@ Entrega:
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label htmlFor="tipo">Tipografía</label>
+            <label htmlFor="tipo">Tipografía — 14 estilos o personalizada</label>
             <select
               id="tipo"
-              value={profile.tipografia}
-              onChange={(e) => setProfile({ ...profile, tipografia: e.target.value })}
+              value={FONT_PAIRINGS.includes(profile.tipografia) ? profile.tipografia : "__custom__"}
+              onChange={(e) => {
+                if (e.target.value === "__custom__") {
+                  setProfile({ ...profile, tipografia: "" });
+                } else {
+                  setProfile({ ...profile, tipografia: e.target.value });
+                }
+              }}
             >
               {FONT_PAIRINGS.map((f) => (
                 <option key={f} value={f}>
                   {f}
                 </option>
               ))}
+              <option value="__custom__">Otra tipografía (escribir nombre o referencia)…</option>
             </select>
+            {!FONT_PAIRINGS.includes(profile.tipografia) && (
+              <input
+                aria-label="Tipografía personalizada"
+                className="mt-2"
+                value={profile.tipografia}
+                onChange={(e) => setProfile({ ...profile, tipografia: e.target.value })}
+                placeholder="Ej. Orbitron + Inter, Futura, Helvetica Neue..."
+              />
+            )}
+            <p
+              className="mt-2 text-[14px] px-3 py-2 rounded-xl bg-[var(--cream)] border border-[var(--line)] truncate"
+              style={{ fontFamily: `"${extractPrimaryFontName(profile.tipografia)}", Fraunces, Georgia, serif` }}
+            >
+              Aa Bb Cc · {negocio}
+            </p>
           </div>
           <div>
             <label htmlFor="wa">WhatsApp (con código de país)</label>
