@@ -1,0 +1,226 @@
+import React, { useEffect, useRef, useState } from "react";
+import { Download, Sparkles, Upload } from "lucide-react";
+import { PALETTES, visualFor } from "../data/presets";
+import { BackdropStyle, PhotoshootTemplate, Product, Profile } from "../types";
+import { PaletteColors, renderPhotoshootCanvas } from "../utils/canvasRenderer";
+import { fileToDataUrl } from "../utils/storage";
+import { Checklist, PromptCard } from "./SharedUI";
+
+const TEMPLATES: { id: PhotoshootTemplate; label: string; ratio: string }[] = [
+  { id: "studio", label: "Studio Shot", ratio: "1:1" },
+  { id: "lifestyle", label: "Lifestyle / Reels", ratio: "9:16" },
+  { id: "macro", label: "Detalle / Macro", ratio: "1:1" },
+  { id: "editorial", label: "Editorial", ratio: "4:5" },
+];
+
+const BACKDROPS: { id: BackdropStyle; label: string }[] = [
+  { id: "minimal", label: "Estudio Minimal" },
+  { id: "warm-wood", label: "Madera Cálida" },
+  { id: "pastel-studio", label: "Estudio Pastel" },
+  { id: "botanical", label: "Botánico" },
+];
+
+export function PhotoshootTab({
+  profile,
+  setProfile,
+  products,
+  checks,
+  onToggleCheck,
+  onCopy,
+  onToast,
+}: {
+  profile: Profile;
+  setProfile: (p: Profile) => void;
+  products: Product[];
+  checks: boolean[];
+  onToggleCheck: (i: number) => void;
+  onCopy: (text: string) => void;
+  onToast: (msg: string) => void;
+}) {
+  const [template, setTemplate] = useState<PhotoshootTemplate>("studio");
+  const [backdrop, setBackdrop] = useState<BackdropStyle>("pastel-studio");
+  const [selectedProdIdx, setSelectedProdIdx] = useState(0);
+  const [customImage, setCustomImage] = useState<string>("");
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  const paleta = (PALETTES[profile.paleta] || PALETTES[0]).colors as PaletteColors;
+  const giroLabel =
+    profile.giro === "Otro giro — describir en 1 frase" && profile.giroLibre
+      ? profile.giroLibre
+      : profile.giro || "tu negocio";
+  const vis = visualFor(giroLabel);
+  const negocio = profile.nombre || "Mi negocio";
+  const activeProd = products[selectedProdIdx];
+  const productName = activeProd?.nombre || profile.producto || "Producto Estrella";
+  const productPrice = activeProd?.precio || "";
+  const activeImg = customImage || activeProd?.imagen || "";
+
+  useEffect(() => {
+    if (!canvasRef.current) return;
+    renderPhotoshootCanvas(canvasRef.current, {
+      template,
+      backdrop,
+      colors: paleta,
+      businessName: negocio,
+      productName,
+      price: productPrice,
+      emoji: vis.emoji,
+      imageSrc: activeImg,
+      watermark: profile.aiWatermark,
+    });
+  }, [template, backdrop, paleta, negocio, productName, productPrice, vis.emoji, activeImg, profile.aiWatermark]);
+
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await fileToDataUrl(file);
+      setCustomImage(dataUrl);
+      onToast("Foto de producto cargada en el estudio");
+    } catch {
+      onToast("Error al leer la imagen.");
+    }
+  };
+
+  const handleDownload = () => {
+    if (!canvasRef.current) return;
+    const url = canvasRef.current.toDataURL("image/png");
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `photoshoot-${template}-${productName.toLowerCase().replace(/\s+/g, "-")}.png`;
+    a.click();
+    onToast("Imagen descargada en PNG ✓");
+  };
+
+  const keywords = [profile.p1, profile.p2, profile.p3].filter(Boolean).join(", ") || "cercano, de calidad";
+  const promptText = `Foto profesional (${template}) para "${negocio}", producto "${productName}". ${vis.escena}. ${vis.detalle}. ${vis.fondo}. Colores ${paleta.join(", ")}. Palabras clave: ${keywords}. Ultra realista, sin texto.`;
+
+  return (
+    <div className="space-y-5 mt-4">
+      <div>
+        <span className="chip bg-[var(--blush)] text-[var(--terracotta)]">
+          Paso 2 · Photoshoot de Producto
+        </span>
+        <h1 className="font-display text-[clamp(30px,8vw,42px)] leading-[0.95] mt-2">
+          Fotos de estudio,<br />en un clic.
+        </h1>
+        <p className="text-[var(--muted)] mt-2 text-[16px]">
+          Sube una foto de tu celular o usa la vista generada con tu Business DNA y descárgala lista para publicar.
+        </p>
+      </div>
+
+      {/* Controls */}
+      <section className="rounded-[24px] bg-[var(--surface)] border border-[var(--line)] p-4 space-y-4 card-shadow">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label htmlFor="ps-prod">Producto a fotografiar</label>
+            <select
+              id="ps-prod"
+              value={selectedProdIdx}
+              onChange={(e) => setSelectedProdIdx(Number(e.target.value))}
+            >
+              {products.map((p, i) => (
+                <option key={p.id} value={i}>
+                  {p.nombre || `Producto ${i + 1} (${profile.producto || "Estrella"})`}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex items-end">
+            <label className="w-full cursor-pointer py-3 px-4 rounded-xl bg-[var(--cream)] border border-[var(--line)] font-bold text-[14px] flex items-center justify-center gap-2">
+              <Upload size={16} /> Subir foto del producto
+              <input type="file" accept="image/*" onChange={handleUpload} className="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <p className="font-bold text-[14px] mb-2">Plantilla de Photoshoot</p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {TEMPLATES.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setTemplate(t.id)}
+                className={`py-2.5 px-3 rounded-xl border-2 text-[13px] font-bold ${
+                  template === t.id
+                    ? "bg-[var(--ink)] text-[var(--paper)] border-[var(--ink)]"
+                    : "bg-[var(--cream)] border-[var(--line)]"
+                }`}
+              >
+                {t.label} · {t.ratio}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <p className="font-bold text-[14px] mb-2">Fondo / Escenario</p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {BACKDROPS.map((b) => (
+              <button
+                key={b.id}
+                type="button"
+                onClick={() => setBackdrop(b.id)}
+                className={`py-2 px-3 rounded-xl border text-[13px] font-bold ${
+                  backdrop === b.id
+                    ? "bg-[var(--terracotta)] text-white border-[var(--terracotta)]"
+                    : "bg-[var(--surface)] border-[var(--line)]"
+                }`}
+              >
+                {b.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <label className="flex items-center justify-between gap-3 rounded-2xl bg-[var(--cream)] p-3 cursor-pointer">
+          <span className="text-[14px] font-bold flex items-center gap-2">
+            <Sparkles size={16} className="text-[var(--terracotta)]" />
+            Mostrar marca de agua IA en la descarga
+          </span>
+          <input
+            type="checkbox"
+            checked={profile.aiWatermark}
+            onChange={(e) => setProfile({ ...profile, aiWatermark: e.target.checked })}
+            className="!w-5 !h-5 !p-0 accent-[#C65D3B]"
+          />
+        </label>
+
+        {/* Live Canvas Output */}
+        <div className="bg-[var(--cream)] rounded-2xl p-4 flex flex-col items-center">
+          <canvas
+            ref={canvasRef}
+            className="max-w-full max-h-[420px] rounded-2xl shadow-lg border border-[var(--line)]"
+          />
+          <button
+            type="button"
+            onClick={handleDownload}
+            className="mt-4 w-full py-4 rounded-2xl bg-[var(--green)] text-white font-bold text-[16px] flex items-center justify-center gap-2"
+          >
+            <Download size={18} /> Descargar imagen PNG lista
+          </button>
+        </div>
+      </section>
+
+      <PromptCard
+        title={`Prompt IA avanzado — ${template.toUpperCase()}`}
+        text={promptText}
+        badge="Para Meta AI / Gemini"
+        onCopy={onCopy}
+      />
+
+      <Checklist
+        title="Checklist de Photoshoot"
+        items={[
+          "Generé mi Studio Shot 1:1",
+          "Generé mi foto Lifestyle 9:16",
+          "Generé mi foto Macro de textura",
+          "Descargué mis fotos para publicar",
+        ]}
+        values={checks}
+        onToggle={onToggleCheck}
+      />
+    </div>
+  );
+}

@@ -1,0 +1,106 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --cream: #FFF8EE;
+  --paper: #FFFCF5;
+  --surface: #FFFFFF;
+  --terracotta: #C65D3B;
+  --terracotta-deep: #9E4528;
+  --green: #2F5D4A;
+  --green-soft: #E4EEE7;
+  --gold: #D9A441;
+  --ink: #2B211A;
+  --muted: #7A6A5E;
+  --line: #EBDCC8;
+  --blush: #FDEEE6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cream: #1E1712;
+    --paper: #241C16;
+    --surface: #2C221B;
+    --terracotta: #E07A54;
+    --terracotta-deep: #F08A62;
+    --green: #7FB99A;
+    --green-soft: #2A3A31;
+    --gold: #E8B95A;
+    --ink: #FFF3E8;
+    --muted: #C6B6A8;
+    --line: #4A3A30;
+    --blush: #3A261E;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+}
+
+.font-display {
+  font-family: "Fraunces", Georgia, serif;
+}
+
+button, a, input, select, textarea {
+  font-family: inherit;
+}
+
+input, select, textarea {
+  width: 100%;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 16px;
+  outline: none;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--terracotta);
+  box-shadow: 0 0 0 3px rgba(198, 93, 59, 0.14);
+}
+
+label {
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+
+.tab-scroll {
+  scrollbar-width: none;
+}
+
+.tab-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.card-shadow {
+  box-shadow: 0 10px 30px rgba(43, 33, 26, 0.08);
+}
+
+.prompt-box {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
