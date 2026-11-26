@@ -88,7 +88,7 @@ export const EMPTY_PROFILE: Profile = {
 };
 
 export const makeEmptyProducts = (): Product[] =>
-  Array.from({ length: 5 }, (_, i) => ({
+  Array.from({ length: 10 }, (_, i) => ({
     id: `prod-${i + 1}`,
     nombre: "",
     precio: "",
@@ -129,6 +129,11 @@ export const BELLA_PRODUCTS: Product[] = [
   { id: "bella-3", nombre: "Manicura Spa", precio: "280", descripcion: "Cuidado de manos, exfoliación suave y esmalte de larga duración." },
   { id: "bella-4", nombre: "Depilación con Cera", precio: "250", descripcion: "Piel suave por más tiempo, con productos calmantes y naturales." },
   { id: "bella-5", nombre: "Kit Skincare Bella", precio: "590", descripcion: "Limpiador, tónico y crema hidratante para tu rutina en casa." },
+  { id: "bella-6", nombre: "Pedicura Relajante", precio: "350", descripcion: "Baño tibio con sales minerales, exfoliación e hidratación profunda." },
+  { id: "bella-7", nombre: "Lifting de Pestañas", precio: "420", descripcion: "Realza tu mirada de forma natural hasta por 6 semanas." },
+  { id: "bella-8", nombre: "Diseño y Laminado de Cejas", precio: "380", descripcion: "Cejas definidas, peinadas y con nutrición de keratina." },
+  { id: "bella-9", nombre: "Masaje Descontracturante", precio: "550", descripcion: "60 minutos de alivio muscular con aceites esenciales cálidos." },
+  { id: "bella-10", nombre: "Sérum Vitamina C Bella", precio: "490", descripcion: "Luminosidad diaria y protección antioxidante para todo tipo de piel." },
 ];
 
 export function visualFor(giro: string) {
