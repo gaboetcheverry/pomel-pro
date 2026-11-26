@@ -8,18 +8,26 @@ export function loadStudioLocal(): StudioRecord | null {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<StudioRecord>;
+    const rawProducts =
+      Array.isArray(parsed.products) && parsed.products.length > 0
+        ? parsed.products.map((p, idx) => ({
+            id: p.id || `prod-${idx + 1}`,
+            nombre: p.nombre || "",
+            precio: p.precio || "",
+            descripcion: p.descripcion || "",
+            imagen: p.imagen || "",
+          }))
+        : makeEmptyProducts();
+
+    const defaults = makeEmptyProducts();
+    const paddedProducts =
+      rawProducts.length < 10
+        ? [...rawProducts, ...defaults.slice(rawProducts.length)]
+        : rawProducts.slice(0, 10);
+
     return {
       profile: { ...EMPTY_PROFILE, ...(parsed.profile || {}) },
-      products:
-        Array.isArray(parsed.products) && parsed.products.length > 0
-          ? parsed.products.map((p, idx) => ({
-              id: p.id || `prod-${idx + 1}`,
-              nombre: p.nombre || "",
-              precio: p.precio || "",
-              descripcion: p.descripcion || "",
-              imagen: p.imagen || "",
-            }))
-          : makeEmptyProducts(),
+      products: paddedProducts,
       checks: {
         branding: [...(parsed.checks?.branding || []), ...EMPTY_CHECKS.branding].slice(0, 4),
         fotos: [...(parsed.checks?.fotos || []), ...EMPTY_CHECKS.fotos].slice(0, 4),
