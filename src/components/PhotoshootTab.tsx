@@ -53,9 +53,18 @@ export function PhotoshootTab({
   const vis = visualFor(giroLabel);
   const negocio = profile.nombre || "Mi negocio";
   const activeProd = products[selectedProdIdx];
-  const productName = activeProd?.nombre || profile.producto || "Producto Estrella";
+  const productName =
+    activeProd?.nombre ||
+    (selectedProdIdx === 0 ? profile.producto : "") ||
+    `Producto ${selectedProdIdx + 1}`;
   const productPrice = activeProd?.precio || "";
   const activeImg = activeProd?.imagen || "";
+
+  const updateSelectedProduct = (patch: Partial<Product>) => {
+    setProducts(
+      products.map((p, idx) => (idx === selectedProdIdx ? { ...p, ...patch } : p))
+    );
+  };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -151,7 +160,7 @@ export function PhotoshootTab({
             >
               {products.map((p, i) => (
                 <option key={p.id} value={i}>
-                  {p.nombre || `Producto ${i + 1} (${profile.producto || "Estrella"})`}
+                  {p.nombre || (i === 0 && profile.producto ? profile.producto : `Producto ${i + 1}`)}
                 </option>
               ))}
             </select>
@@ -171,6 +180,34 @@ export function PhotoshootTab({
                 <Trash2 size={16} />
               </button>
             )}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-[1fr_140px] gap-2">
+          <div>
+            <label htmlFor="ps-prod-name">Nombre del producto {selectedProdIdx + 1}</label>
+            <input
+              id="ps-prod-name"
+              value={activeProd?.nombre || ""}
+              onChange={(e) => updateSelectedProduct({ nombre: e.target.value })}
+              placeholder={
+                selectedProdIdx === 0 && profile.producto
+                  ? profile.producto
+                  : `Ej. Producto ${selectedProdIdx + 1}`
+              }
+            />
+          </div>
+          <div>
+            <label htmlFor="ps-prod-price">Precio $</label>
+            <input
+              id="ps-prod-price"
+              inputMode="decimal"
+              value={activeProd?.precio || ""}
+              onChange={(e) =>
+                updateSelectedProduct({ precio: e.target.value.replace(/[^\d.]/g, "") })
+              }
+              placeholder="0.00"
+            />
           </div>
         </div>
 

@@ -37,7 +37,8 @@ export function CampaignsTab({
 
   const prod = products[prodIdx];
   const negocio = profile.nombre || "Mi negocio";
-  const productName = prod?.nombre || profile.producto || "Producto Estrella";
+  const productName =
+    prod?.nombre || (prodIdx === 0 ? profile.producto : "") || `Producto ${prodIdx + 1}`;
   const price = prod?.precio || "";
   const paleta = getActivePaletteColors(profile) as PaletteColors;
   const giroLabel =

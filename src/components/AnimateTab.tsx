@@ -42,7 +42,8 @@ export function AnimateTab({
   const vis = visualFor(giroLabel);
   const negocio = profile.nombre || "Mi negocio";
   const prod = products[prodIdx];
-  const estrella = prod?.nombre || profile.producto || "tu producto estrella";
+  const estrella =
+    prod?.nombre || (prodIdx === 0 ? profile.producto : "") || `Producto ${prodIdx + 1}`;
 
   const defaultB1 = `0–5s · Gancho: muestra ${estrella} en primer plano. Texto en pantalla: “¿Ya viste esto?” Sonido: música alegre que sube.`;
   const defaultB2 = `5–10s · Prueba: gira el producto, muestra ${vis.detalle.toLowerCase()}. Texto: “Hecho con cariño en ${negocio}”.`;
